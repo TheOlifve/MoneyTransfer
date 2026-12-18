@@ -1,0 +1,34 @@
+﻿services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq-learning
+    hostname: rabbitmq-learning
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: transferuser
+      RABBITMQ_DEFAULT_PASS: transferpass123
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  transfer-db:
+    image: postgres:17
+    container_name: transfer-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: TransferDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5433:5432"
+    volumes:
+      - transfer_data:/var/lib/postgresql/data
+
+volumes:
+  rabbitmq_data:
+  transfer_data:
