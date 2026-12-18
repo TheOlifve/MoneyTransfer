@@ -42,7 +42,7 @@ public class OutboxRepository: IOutboxRepository
 
     public async Task<IReadOnlyList<OutboxEntity>> GetPendingMessagesAsync()
     {
-        return await _context.Outbox.Where(x => x.EventType == OutboxEventType.TransferCreated).ToListAsync();
+        return await _context.Outbox.Where(x => x.PublishedAt == null).ToListAsync();
     }
 
     public async Task SaveChangesAsync()

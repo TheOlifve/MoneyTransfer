@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using RabbitMQ.Client;
 using TransferService.Application.Interfaces;
 
 namespace TransferService.Infrastructure.BackgroundServices;
@@ -19,35 +20,33 @@ public class OutboxWorker : BackgroundService
     }
 
     protected override async Task ExecuteAsync(
-        CancellationToken stoppingToken)
+        CancellationToken ct)
     {
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
+            while (!ct.IsCancellationRequested)
             {
-                using var scope = _scopeFactory.CreateScope();
+                try
+                {
+                    using var scope = _scopeFactory.CreateScope();
 
-                var outboxProcessor = scope.ServiceProvider
-                    .GetRequiredService<IOutboxProcessor>();
+                    var outboxProcessor = scope.ServiceProvider
+                        .GetRequiredService<IOutboxProcessor>();
 
-                await outboxProcessor.ProcessPendingAsync(
-                    stoppingToken);
-            }
-            catch (OperationCanceledException)
-                when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    ex,
-                    "Error processing Outbox messages");
-            }
+                    await outboxProcessor.ProcessPendingAsync(
+                        ct);
+                }
+                catch (OperationCanceledException)
+                    when (ct.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(
+                        ex,
+                        "Error processing Outbox messages");
+                }
 
-            await Task.Delay(
-                TimeSpan.FromSeconds(5),
-                stoppingToken);
-        }
+                await Task.Delay(TimeSpan.FromSeconds(5), ct);
+            }
     }
 }
