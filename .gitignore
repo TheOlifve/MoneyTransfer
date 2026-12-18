@@ -1,55 +1,62 @@
-# Prerequisites
-*.d
-
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+[Aa]rtifacts/
+ 
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+ 
+# JetBrains Rider
+.idea/
+*.sln.iml
+ 
+# VS Code
+.vscode/
+ 
+# .NET
+project.lock.json
+project.fragment.lock.json
+*.cache
 *.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
+*.dll
+ 
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+ 
+# Test results
+[Tt]est[Rr]esult*/
+*.trx
+coverage/
+coverage.*
+ 
+# Logs
+*.log
+logs/
+ 
+# Environment and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Development.json
+ 
+# Docker
+.docker/
+ 
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+ 
+# Temporary files
+*.tmp
+*.temp
+*.bak
