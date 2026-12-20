@@ -28,7 +28,36 @@
       - "5433:5432"
     volumes:
       - transfer_data:/var/lib/postgresql/data
+  processing-db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ProcessingDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5434:5432"
+    volumes:
+      - processing_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h localhost -U postgres -d ProcessingDb" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  processing-service:
+    build:
+      context: .
+      dockerfile: src/Services/ProcessingService/Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: Host=processing-db;Database=ProcessingDb;Username=postgres;Password=postgres123
+      RabbitMQ__Host: rabbitmq
+    depends_on:
+      processing-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   rabbitmq_data:
   transfer_data:
+  processing_data:
