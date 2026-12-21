@@ -23,6 +23,7 @@ public class TransferConfiguration : IEntityTypeConfiguration<TransferEntity>
         
         builder.Property(x => x.Status).
             HasConversion<string>().
+            IsConcurrencyToken().
             IsRequired();
 
         builder.Property(x => x.CreatedAt).
