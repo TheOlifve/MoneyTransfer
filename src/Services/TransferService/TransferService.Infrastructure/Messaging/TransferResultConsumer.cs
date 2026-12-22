@@ -46,6 +46,9 @@ public class TransferResultConsumer : BackgroundService
                                   Deserialize<TransferProcessed>(json)
                               ?? throw new JsonException("Invalid message");
                 
+                if (message.FailureReason == "DLQ")
+                    throw new InvalidOperationException("DLQ");
+                
                 await repo.SetStatusAsync(message.TransferId, 
                     message.IsSuccessful ? TransferStatus.Completed : TransferStatus.Failed,
                     message.FailureReason);

@@ -1,10 +1,9 @@
-﻿using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 using Messaging.Contracts.Processing;
-using Messaging.Contracts.Transfers;
 using ProcessingService.Application.Interfaces;
-using ProcessingService.Infrastructure.Messaging;
 using RabbitMQ.Client;
+
+namespace ProcessingService.Infrastructure.Messaging;
 
 public class TransferPublisher : ITransferPublisher
 {

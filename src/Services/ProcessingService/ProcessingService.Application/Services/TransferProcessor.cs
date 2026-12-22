@@ -53,6 +53,9 @@ public class TransferProcessor
         if (transfer.Amount <= 0)
             return "Amount must be greater than zero.";
 
+        if (transfer.Amount == 666)
+            return "DLQ";
+
         return null;
     }
 }
