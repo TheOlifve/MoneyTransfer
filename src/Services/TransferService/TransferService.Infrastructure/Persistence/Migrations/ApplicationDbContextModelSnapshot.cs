@@ -65,6 +65,10 @@ namespace TransferService.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(124)
+                        .HasColumnType("character varying(124)");
+
                     b.Property<string>("Receiver")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -76,6 +80,7 @@ namespace TransferService.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(128)");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasColumnType("text");
 

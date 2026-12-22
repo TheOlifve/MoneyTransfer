@@ -29,7 +29,7 @@ public class TransferRepository:ITransferRepository
         return await _context.Transfers.ToListAsync();
     }
 
-    public async Task SetStatusAsync(Guid id, TransferStatus status)
+    public async Task SetStatusAsync(Guid id, TransferStatus status, string? failureReason = null)
     {
         var transfer = await GetByIdAsync(id);
 
@@ -37,6 +37,7 @@ public class TransferRepository:ITransferRepository
             throw new Exception("Transfer not found");
         
         transfer.Status = status;
+        transfer.FailureReason = failureReason;
     }
     
     public async Task SaveChangesAsync()

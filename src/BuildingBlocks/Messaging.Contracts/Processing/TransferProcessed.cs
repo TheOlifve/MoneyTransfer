@@ -3,5 +3,5 @@
 public record TransferProcessed(
     Guid TransferId,
     bool IsSuccessful,
-    string? FailureReason
+    string? FailureReason = null
 );

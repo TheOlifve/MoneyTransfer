@@ -1,9 +1,9 @@
 using System.Text.Json;
+using Messaging.Contracts.Transfers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using ProcessingService.Application.Contracts;
 using ProcessingService.Application.Services;
 using ProcessingService.Domain.Enums;
 using ProcessingService.Infrastructure.Messaging;
@@ -112,7 +112,10 @@ public class ProcessingWorker : BackgroundService
         await channel.BasicAckAsync(request.DeliveryTag, multiple: false, cancellationToken: ct);
     }
 
-    private static async Task PublishPendingAsync(IChannel channel, ApplicationDbContext context, CancellationToken ct)
+    private static async Task PublishPendingAsync(
+        IChannel channel,
+        ApplicationDbContext context,
+        CancellationToken ct)
     {
         var transfers = await context.Transfers
             .Where(x => x.PublishedAt == null)
@@ -122,10 +125,6 @@ public class ProcessingWorker : BackgroundService
 
         foreach (var transfer in transfers)
         {
-            var routingKey = transfer.Status == TransferStatus.Completed
-                ? RabbitMqInitializer.CompletedKey
-                : RabbitMqInitializer.FailedKey;
-
             var body = JsonSerializer.SerializeToUtf8Bytes(new
             {
                 transfer.TransferId,
@@ -142,14 +141,15 @@ public class ProcessingWorker : BackgroundService
             };
 
             await channel.BasicPublishAsync(
-                exchange: RabbitMqInitializer.Exchange,
-                routingKey: routingKey,
+                exchange: RabbitMqInitializer.ResultExchange,
+                routingKey: RabbitMqInitializer.ResultKey,
                 mandatory: true,
                 basicProperties: properties,
                 body: body,
                 cancellationToken: ct);
 
             transfer.PublishedAt = DateTimeOffset.UtcNow;
+
             await context.SaveChangesAsync(ct);
         }
     }

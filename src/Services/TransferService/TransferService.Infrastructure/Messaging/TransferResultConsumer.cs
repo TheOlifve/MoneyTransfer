@@ -42,12 +42,16 @@ public class TransferResultConsumer : BackgroundService
                 var json = Encoding.UTF8.GetString(
                     ea.Body.ToArray());
 
-                var message = JsonSerializer
-                                  .Deserialize<TransferProcessed>(json)
+                Console.WriteLine($"____________________{json}________________________");
+
+                var message = JsonSerializer.
+                                  Deserialize<TransferProcessed>(json)
                               ?? throw new JsonException("Invalid message");
                 
+                Console.WriteLine($"____________________{message.IsSuccessful}________________________");
                 await repo.SetStatusAsync(message.TransferId, 
-                    message.IsSuccessful ? TransferStatus.Completed : TransferStatus.Failed);
+                    message.IsSuccessful ? TransferStatus.Completed : TransferStatus.Failed,
+                    message.FailureReason);
 
                 await unitOfWork.SaveChangesAsync(ct);
 
@@ -67,7 +71,7 @@ public class TransferResultConsumer : BackgroundService
         };
             
         await channel.BasicConsumeAsync(
-            queue: "transfer-result",
+            queue: RabbitMqInitializer.ResultQueue,
             autoAck: false,
             consumer: consumer,
             cancellationToken: ct);
