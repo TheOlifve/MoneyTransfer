@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using TransferService.API.Endpoints;
 using TransferService.Application.Interfaces;
 using TransferService.Infrastructure.BackgroundServices;
@@ -9,8 +10,7 @@ using TransferService.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 
 builder.Services.AddHostedService<OutboxWorker>();
 builder.Services.AddHostedService<TransferResultConsumer>();
@@ -43,8 +43,8 @@ await initializer.InitializeAsync();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.MapTransferEndpoints();

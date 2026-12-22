@@ -1,10 +1,12 @@
 using System.Text.Json;
+using Messaging.Contracts.Processing;
 using Messaging.Contracts.Transfers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProcessingService.Application.Services;
+using ProcessingService.Domain.Enums;
 using ProcessingService.Infrastructure.Messaging;
 using ProcessingService.Infrastructure.Persistence;
 using RabbitMQ.Client;
@@ -111,6 +113,7 @@ public class ProcessingWorker : BackgroundService
         await channel.BasicAckAsync(request.DeliveryTag, multiple: false, cancellationToken: ct);
     }
 
+    
     private static async Task PublishPendingAsync(
         IChannel channel,
         ApplicationDbContext context,
@@ -124,13 +127,12 @@ public class ProcessingWorker : BackgroundService
 
         foreach (var transfer in transfers)
         {
-            var body = JsonSerializer.SerializeToUtf8Bytes(new
-            {
+            var message = new TransferProcessed(
                 transfer.TransferId,
-                transfer.Status,
-                transfer.FailureReason,
-                transfer.ProcessedAt
-            });
+                transfer.Status == TransferStatus.Completed,
+                transfer.FailureReason);
+
+            var body = JsonSerializer.SerializeToUtf8Bytes(message);
 
             var properties = new BasicProperties
             {
@@ -138,18 +140,6 @@ public class ProcessingWorker : BackgroundService
                 ContentType = "application/json",
                 MessageId = transfer.TransferId.ToString()
             };
-
-            await channel.BasicPublishAsync(
-                exchange: RabbitMqInitializer.ResultExchange,
-                routingKey: RabbitMqInitializer.ResultKey,
-                mandatory: true,
-                basicProperties: properties,
-                body: body,
-                cancellationToken: ct);
-
-            transfer.PublishedAt = DateTimeOffset.UtcNow;
-
-            await context.SaveChangesAsync(ct);
         }
     }
 }
