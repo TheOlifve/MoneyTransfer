@@ -1,5 +1,4 @@
 ﻿using TransferService.Domain.Entities;
-using TransferService.Domain.Enums;
 
 namespace TransferService.Application.Interfaces;
 

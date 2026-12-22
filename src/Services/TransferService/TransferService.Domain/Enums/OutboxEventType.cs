@@ -1,4 +1,4 @@
-﻿namespace TransferService.Infrastructure.Persistence.Enums;
+﻿namespace TransferService.Domain.Enums;
 
 public enum OutboxEventType
 {

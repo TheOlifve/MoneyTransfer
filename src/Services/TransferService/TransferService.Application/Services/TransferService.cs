@@ -2,7 +2,6 @@
 using TransferService.Application.Interfaces;
 using TransferService.Domain.Entities;
 using TransferService.Domain.Enums;
-using TransferService.Infrastructure.Persistence.Enums;
 
 namespace TransferService.Application.Services;
 

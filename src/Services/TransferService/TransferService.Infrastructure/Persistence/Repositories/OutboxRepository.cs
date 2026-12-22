@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TransferService.Application.Interfaces;
 using TransferService.Domain.Entities;
-using TransferService.Infrastructure.Persistence.Enums;
 
 namespace TransferService.Infrastructure.Persistence.Repositories;
 

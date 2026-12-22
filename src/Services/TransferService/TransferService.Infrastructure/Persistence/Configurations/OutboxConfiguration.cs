@@ -22,6 +22,7 @@ public class OutboxConfiguration: IEntityTypeConfiguration<OutboxEntity>
             IsRequired();
         
         builder.Property(x => x.Payload).
+            HasMaxLength(1024).
             HasColumnType("jsonb").
             IsRequired();
         

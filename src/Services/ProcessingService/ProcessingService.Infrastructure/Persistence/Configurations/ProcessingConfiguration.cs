@@ -13,5 +13,6 @@ public class ProcessingConfiguration : IEntityTypeConfiguration<ProcessingEntity
         builder.Property(x => x.TransferId).ValueGeneratedNever();
         builder.Property(x => x.Status).HasConversion<string>();
         builder.HasIndex(x => x.ProcessedAt).HasFilter("\"PublishedAt\" IS NULL");
+        builder.Property(x => x.FailureReason).HasMaxLength(124);
     }
 }
