@@ -13,7 +13,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddHostedService<OutboxWorker>();
-//builder.Services.AddHostedService<TransferResultConsumer>();
+builder.Services.AddHostedService<TransferResultConsumer>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
