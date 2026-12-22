@@ -23,13 +23,9 @@ public class TransferPublisher : ITransferPublisher
             cancellationToken: ct);
 
         var body = JsonSerializer.SerializeToUtf8Bytes(message);
-        
-        var json = Encoding.UTF8.GetString(body.ToArray());
-
-        Console.WriteLine($"_______________________{json}_____________");
 
         await channel.BasicPublishAsync(
-            exchange: RabbitMqInitializer.RequestQueue,
+            exchange: RabbitMqInitializer.ResultExchange,
             routingKey: "transfer.processed",
             body: body,
             cancellationToken: ct);
