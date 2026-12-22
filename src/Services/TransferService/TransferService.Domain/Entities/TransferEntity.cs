@@ -10,4 +10,5 @@ public class TransferEntity
     public required decimal Amount { get; init; }
     public TransferStatus Status { get; set; } = TransferStatus.Pending;
     public required DateTimeOffset CreatedAt { get; init; }
+    public string? FailureReason { get; set; }
 }
