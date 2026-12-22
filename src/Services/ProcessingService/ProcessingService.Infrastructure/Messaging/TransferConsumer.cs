@@ -6,6 +6,7 @@ using ProcessingService.Application.Services;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
+namespace ProcessingService.Infrastructure.Messaging;
 public class TransferConsumer : BackgroundService
 {
     private readonly IConnection _connection;
@@ -53,7 +54,7 @@ public class TransferConsumer : BackgroundService
                 await channel.BasicNackAsync(
                     args.DeliveryTag,
                     multiple: false,
-                    requeue: true);
+                    requeue: false);
             }
         };
 
