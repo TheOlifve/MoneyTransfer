@@ -1,4 +1,4 @@
-﻿using TransferService.Infrastructure.Persistence.Enums;
+﻿using TransferService.Domain.Enums;
 
 namespace TransferService.Domain.Entities;
 public class OutboxEntity

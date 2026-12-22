@@ -28,7 +28,7 @@ public class TransferConsumer : BackgroundService
 
         var consumer = new AsyncEventingBasicConsumer(channel);
 
-        consumer.ReceivedAsync += async (sender, args) =>
+        consumer.ReceivedAsync += async (_, args) =>
         {
             try
             {

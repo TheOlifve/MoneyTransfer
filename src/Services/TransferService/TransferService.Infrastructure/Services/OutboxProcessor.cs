@@ -1,6 +1,4 @@
-﻿using RabbitMQ.Client;
-using TransferService.Application.Interfaces;
-using TransferService.Infrastructure.Persistence;
+﻿using TransferService.Application.Interfaces;
 
 namespace TransferService.Infrastructure.Services;
 

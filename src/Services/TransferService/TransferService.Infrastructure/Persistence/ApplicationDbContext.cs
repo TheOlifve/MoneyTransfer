@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TransferService.Domain.Entities;
-using TransferService.Infrastructure.Persistence.Configurations;
 
 namespace TransferService.Infrastructure.Persistence;
 

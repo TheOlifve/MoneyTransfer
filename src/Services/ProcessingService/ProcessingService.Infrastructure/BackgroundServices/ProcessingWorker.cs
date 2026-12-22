@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProcessingService.Application.Services;
-using ProcessingService.Domain.Enums;
 using ProcessingService.Infrastructure.Messaging;
 using ProcessingService.Infrastructure.Persistence;
 using RabbitMQ.Client;

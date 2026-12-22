@@ -3,7 +3,6 @@ using System.Text.Json;
 using Messaging.Contracts.Processing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using TransferService.Application.Interfaces;
@@ -29,7 +28,7 @@ public class TransferResultConsumer : BackgroundService
         
         AsyncEventingBasicConsumer consumer = new AsyncEventingBasicConsumer(channel);
 
-        consumer.ReceivedAsync += async (model, ea) =>
+        consumer.ReceivedAsync += async (_, ea) =>
         {
             try
             {
