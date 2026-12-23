@@ -61,6 +61,23 @@ public class TransferResultConsumer : BackgroundService
             }
             catch (Exception)
             {
+                using var scope = _scopeFactory.CreateScope();
+                
+                var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+                
+                var repo = scope.ServiceProvider.GetRequiredService<ITransferRepository>();
+                
+                var json = Encoding.UTF8.GetString(
+                    ea.Body.ToArray());
+
+                var message = JsonSerializer.
+                                  Deserialize<TransferProcessed>(json)
+                              ?? throw new JsonException("Invalid message");
+                
+                await repo.SetStatusAsync(message.TransferId, TransferStatus.DeadLetter, message.FailureReason);
+                
+                await unitOfWork.SaveChangesAsync(ct);
+                
                 await channel.BasicNackAsync(
                     ea.DeliveryTag,
                     multiple: false,

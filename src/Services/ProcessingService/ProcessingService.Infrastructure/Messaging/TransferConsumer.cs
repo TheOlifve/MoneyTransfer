@@ -20,43 +20,15 @@ public class TransferConsumer : BackgroundService
         _scopeFactory = scopeFactory;
     }
 
-    protected override async Task ExecuteAsync(
-        CancellationToken ct)
+    protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        using var channel = await _connection.CreateChannelAsync(
+        await using var channel = await _connection.CreateChannelAsync(
             cancellationToken: ct);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
 
-        consumer.ReceivedAsync += async (_, args) =>
-        {
-            try
-            {
-                var transfer = JsonSerializer.Deserialize<TransferCreated>(
-                    args.Body.Span);
-
-                if (transfer is null)
-                    throw new InvalidOperationException("Invalid message");
-
-                using var scope = _scopeFactory.CreateScope();
-
-                var processor = scope.ServiceProvider
-                    .GetRequiredService<TransferProcessor>();
-
-                await processor.ProcessAsync(transfer, ct);
-
-                await channel.BasicAckAsync(
-                    args.DeliveryTag,
-                    multiple: false);
-            }
-            catch (Exception)
-            {
-                await channel.BasicNackAsync(
-                    args.DeliveryTag,
-                    multiple: false,
-                    requeue: false);
-            }
-        };
+        consumer.ReceivedAsync += (sender, args) =>
+            HandleAsync(((AsyncEventingBasicConsumer)sender).Channel, args, ct);
 
         await channel.BasicConsumeAsync(
             queue: "transfer.requests",
@@ -65,5 +37,31 @@ public class TransferConsumer : BackgroundService
             cancellationToken: ct);
 
         await Task.Delay(Timeout.Infinite, ct);
+    }
+
+    private async Task HandleAsync(
+        IChannel channel,
+        BasicDeliverEventArgs args,
+        CancellationToken ct)
+    {
+        try
+        {
+            var transfer = JsonSerializer.Deserialize<TransferCreated>(args.Body.Span)
+                           ?? throw new InvalidOperationException("Invalid message");
+
+            using var scope = _scopeFactory.CreateScope();
+
+            var processor = scope.ServiceProvider
+                .GetRequiredService<TransferProcessor>();
+
+            await processor.ProcessAsync(transfer, ct);
+
+            await channel.BasicAckAsync(args.DeliveryTag, multiple: false);
+        }
+        catch (Exception)
+        {
+            await channel.BasicNackAsync(
+                args.DeliveryTag, multiple: false, requeue: false);
+        }
     }
 }

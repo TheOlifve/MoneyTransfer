@@ -1,12 +1,10 @@
 using System.Text.Json;
 using Messaging.Contracts.Transfers;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProcessingService.Application.Services;
 using ProcessingService.Infrastructure.Messaging;
-using ProcessingService.Infrastructure.Persistence;
 using RabbitMQ.Client;
 
 namespace ProcessingService.Infrastructure.BackgroundServices;
@@ -72,9 +70,6 @@ public class ProcessingWorker : BackgroundService
                     var processor = scope.ServiceProvider.GetRequiredService<TransferProcessor>();
                     await ProcessRequestAsync(channel, request, processor, ct);
                 }
-
-                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                await PublishPendingAsync(channel, context, ct);
             }
 
             if (request is null)
@@ -109,47 +104,5 @@ public class ProcessingWorker : BackgroundService
         }
 
         await channel.BasicAckAsync(request.DeliveryTag, multiple: false, cancellationToken: ct);
-    }
-
-    private static async Task PublishPendingAsync(
-        IChannel channel,
-        ApplicationDbContext context,
-        CancellationToken ct)
-    {
-        var transfers = await context.Transfers
-            .Where(x => x.PublishedAt == null)
-            .OrderBy(x => x.ProcessedAt)
-            .Take(100)
-            .ToListAsync(ct);
-
-        foreach (var transfer in transfers)
-        {
-            var body = JsonSerializer.SerializeToUtf8Bytes(new
-            {
-                transfer.TransferId,
-                transfer.Status,
-                transfer.FailureReason,
-                transfer.ProcessedAt
-            });
-
-            var properties = new BasicProperties
-            {
-                Persistent = true,
-                ContentType = "application/json",
-                MessageId = transfer.TransferId.ToString()
-            };
-
-            await channel.BasicPublishAsync(
-                exchange: RabbitMqInitializer.ResultExchange,
-                routingKey: RabbitMqInitializer.ResultKey,
-                mandatory: true,
-                basicProperties: properties,
-                body: body,
-                cancellationToken: ct);
-
-            transfer.PublishedAt = DateTimeOffset.UtcNow;
-
-            await context.SaveChangesAsync(ct);
-        }
     }
 }
