@@ -1,14 +1,10 @@
 using System.Text.Json;
-using Messaging.Contracts.Processing;
 using Messaging.Contracts.Transfers;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ProcessingService.Application.Services;
-using ProcessingService.Domain.Enums;
 using ProcessingService.Infrastructure.Messaging;
-using ProcessingService.Infrastructure.Persistence;
 using RabbitMQ.Client;
 
 namespace ProcessingService.Infrastructure.BackgroundServices;
@@ -74,9 +70,6 @@ public class ProcessingWorker : BackgroundService
                     var processor = scope.ServiceProvider.GetRequiredService<TransferProcessor>();
                     await ProcessRequestAsync(channel, request, processor, ct);
                 }
-
-                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-                await PublishPendingAsync(channel, context, ct);
             }
 
             if (request is null)
@@ -111,35 +104,5 @@ public class ProcessingWorker : BackgroundService
         }
 
         await channel.BasicAckAsync(request.DeliveryTag, multiple: false, cancellationToken: ct);
-    }
-
-    
-    private static async Task PublishPendingAsync(
-        IChannel channel,
-        ApplicationDbContext context,
-        CancellationToken ct)
-    {
-        var transfers = await context.Transfers
-            .Where(x => x.PublishedAt == null)
-            .OrderBy(x => x.ProcessedAt)
-            .Take(100)
-            .ToListAsync(ct);
-
-        foreach (var transfer in transfers)
-        {
-            var message = new TransferProcessed(
-                transfer.TransferId,
-                transfer.Status == TransferStatus.Completed,
-                transfer.FailureReason);
-
-            var body = JsonSerializer.SerializeToUtf8Bytes(message);
-
-            var properties = new BasicProperties
-            {
-                Persistent = true,
-                ContentType = "application/json",
-                MessageId = transfer.TransferId.ToString()
-            };
-        }
     }
 }
